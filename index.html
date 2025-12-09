@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Result Card BD</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #eef2f3;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- INPUT FORM SECTION --- */
+        .input-container {
+            background: #fff;
+            padding: 25px;
+            width: 100%;
+            max-width: 900px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            border-top: 5px solid #006a4e; /* BD Green */
+        }
+
+        .input-container h2 {
+            margin-top: 0;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            color: #006a4e;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { font-size: 13px; font-weight: bold; margin-bottom: 5px; color: #555; }
+        .form-group input, .form-group select { padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        
+        /* File Input Style */
+        .file-input-wrapper {
+            border: 2px dashed #ccc;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .generate-btn {
+            background-color: #006a4e;
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 18px;
+            cursor: pointer;
+            border-radius: 5px;
+            width: 100%;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: 0.3s;
+        }
+
+        .generate-btn:hover { background-color: #004d38; }
+
+        /* --- RESULT CARD SECTION --- */
+        .result-card {
+            display: none;
+            background: white;
+            width: 100%;
+            max-width: 800px; /* A4 Ratio Width */
+            padding: 40px;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            border: 10px solid transparent;
+            border-image: url("data:image/svg+xml;charset=utf-8,%3Csvg width='100' height='100' viewBox='0 0 100 100' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0H100V100H0V0Z' stroke='%23006A4E' stroke-width='4'/%3E%3C/svg%3E") 30 stretch;
+        }
+
+        .header-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 3px solid #006a4e;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .logo-area { width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; }
+        .logo-area img { width: 100%; height: 100%; object-fit: contain; }
+        
+        .header-text { text-align: center; flex-grow: 1; }
+        .header-text h1 { margin: 0; color: #006a4e; font-size: 24px; text-transform: uppercase; }
+        .header-text h3 { margin: 5px 0; font-weight: normal; font-size: 16px; }
+        .header-text h4 { margin: 0; font-size: 14px; background: #f4f4f4; display: inline-block; padding: 2px 10px; border-radius: 10px; }
+
+        /* Student & Photo Row */
+        .student-bio-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .bio-table {
+            width: 70%;
+            border-collapse: collapse;
+        }
+        .bio-table td { padding: 5px; font-size: 14px; }
+        .bio-table td:first-child { font-weight: bold; width: 120px; color: #333; }
+
+        .student-photo-box {
+            width: 120px;
+            height: 140px;
+            border: 1px solid #ccc;
+            padding: 5px;
+            background: #fff;
+        }
+        .student-photo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Marks Table */
+        .marks-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .marks-table th, .marks-table td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .marks-table th {
+            background-color: #006a4e;
+            color: white;
+            font-weight: 500;
+        }
+
+        .marks-table td:first-child { text-align: left; padding-left: 10px; font-weight: 500; }
+
+        /* Summary Box */
+        .summary-box {
+            border: 2px solid #006a4e;
+            padding: 15px;
+            background: #f9fffb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .gpa-display { font-size: 20px; font-weight: bold; color: #006a4e; }
+        .result-status { font-size: 18px; font-weight: bold; }
+
+        .passed { color: green; }
+        .failed { color: red; }
+
+        .print-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            margin-top: 20px;
+            cursor: pointer;
+            border-radius: 50px;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .input-container, .print-btn { display: none; }
+            .result-card { display: block; box-shadow: none; border: none; width: 100%; max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="input-container">
+        <h2>📝 Student Information</h2>
+        <div class="form-grid">
+            <div class="form-group"><label>Student Name:</label><input type="text" id="in_name" placeholder="Full Name"></div>
+            <div class="form-group"><label>Father's Name:</label><input type="text" id="in_father" placeholder="Father's Name"></div>
+            <div class="form-group"><label>Mother's Name:</label><input type="text" id="in_mother" placeholder="Mother's Name"></div>
+            <div class="form-group"><label>Roll Number:</label><input type="text" id="in_roll" placeholder="123456"></div>
+            <div class="form-group"><label>Registration No:</label><input type="text" id="in_reg" placeholder="987654321"></div>
+            <div class="form-group"><label>Institute:</label><input type="text" id="in_school" placeholder="School Name"></div>
+            <div class="form-group"><label>Session:</label><input type="text" id="in_session" value="2023-24"></div>
+            
+            <div class="form-group">
+                <label>Student Photo:</label>
+                <div class="file-input-wrapper">
+                    <input type="file" id="in_photo" accept="image/*" onchange="previewImage(event)">
+                </div>
+            </div>
+        </div>
+
+        <h2>📊 Subject Marks (Out of 100)</h2>
+        <p style="font-size: 12px; color: #666;">Note: Use marks out of 100. For ICT use marks out of 50 or convert to 100 equivalent.</p>
+        <div class="form-grid">
+            <div class="form-group"><label>Bangla</label><input type="number" id="m_ban" class="marks-input"></div>
+            <div class="form-group"><label>English</label><input type="number" id="m_eng" class="marks-input"></div>
+            <div class="form-group"><label>Mathematics</label><input type="number" id="m_math" class="marks-input"></div>
+            <div class="form-group"><label>Religion</label><input type="number" id="m_rel" class="marks-input"></div>
+            <div class="form-group"><label>ICT</label><input type="number" id="m_ict" class="marks-input"></div>
+            <div class="form-group"><label>Physics / Science</label><input type="number" id="m_phy" class="marks-input"></div>
+            <div class="form-group"><label>Chemistry / Civics</label><input type="number" id="m_chem" class="marks-input"></div>
+            <div class="form-group"><label>Biology / Bio-Agri</label><input type="number" id="m_bio" class="marks-input"></div>
+            <div class="form-group"><label>Higher Math (4th Sub)</label><input type="number" id="m_hmath" class="marks-input" placeholder="Optional"></div>
+        </div>
+
+        <button class="generate-btn" onclick="generateResult()">Generate Result Card</button>
+    </div>
+
+    <div class="result-card" id="cardDisplay">
+        
+        <div class="header-section">
+            <div class="logo-area">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Government_Seal_of_Bangladesh.svg/1000px-Government_Seal_of_Bangladesh.svg.png" alt="BD Government Logo">
+            </div>
+            <div class="header-text">
+                <h1>Secondary School Certificate</h1>
+                <h3>Ministry of Education, Bangladesh</h3>
+                <h4>ACADEMIC TRANSCRIPT</h4>
+            </div>
+            <div class="logo-area" style="background:none;">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=ExampleResult" alt="QR">
+            </div>
+        </div>
+
+        <div class="student-bio-row">
+            <table class="bio-table">
+                <tr><td>Name of Student</td><td>: <span id="out_name"></span></td></tr>
+                <tr><td>Father's Name</td><td>: <span id="out_father"></span></td></tr>
+                <tr><td>Mother's Name</td><td>: <span id="out_mother"></span></td></tr>
+                <tr><td>Name of Institution</td><td>: <span id="out_school"></span></td></tr>
+                <tr><td>Roll No.</td><td>: <span id="out_roll"></span></td></tr>
+                <tr><td>Registration No.</td><td>: <span id="out_reg"></span></td></tr>
+            </table>
+            
+            <div class="student-photo-box">
+                <img id="out_photo_display" src="https://via.placeholder.com/120x140?text=No+Photo" alt="Student Photo">
+            </div>
+        </div>
+
+        <table class="marks-table">
+            <thead>
+                <tr>
+                    <th>Subject Name</th>
+                    <th>Marks</th>
+                    <th>Letter Grade</th>
+                    <th>Grade Point</th>
+                </tr>
+            </thead>
+            <tbody id="marksTableBody">
+                </tbody>
+        </table>
+
+        <div class="summary-box">
+            <div>
+                Date of Publication: <span id="currentDate"></span>
+            </div>
+            <div style="text-align: right;">
+                <div class="gpa-display">GPA: <span id="finalGPA">0.00</span></div>
+                <div class="result-status" id="finalStatus">PENDING</div>
+            </div>
+        </div>
+
+        <button class="print-btn" onclick="window.print()">Print Transcript</button>
+    </div>
+
+    <script>
+        // Image Preview Logic
+        let uploadedImageURL = "";
+        function previewImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                uploadedImageURL = URL.createObjectURL(file);
+            }
+        }
+
+        // Grade Calculation Logic (BD Standard)
+        function calculateGrade(marks) {
+            if (marks >= 80) return { lg: 'A+', gp: 5.00 };
+            else if (marks >= 70) return { lg: 'A', gp: 4.00 };
+            else if (marks >= 60) return { lg: 'A-', gp: 3.50 };
+            else if (marks >= 50) return { lg: 'B', gp: 3.00 };
+            else if (marks >= 40) return { lg: 'C', gp: 2.00 };
+            else if (marks >= 33) return { lg: 'D', gp: 1.00 };
+            else return { lg: 'F', gp: 0.00 };
+        }
+
+        function generateResult() {
+            // 1. Data Transfer
+            document.getElementById('out_name').innerText = document.getElementById('in_name').value || "N/A";
+            document.getElementById('out_father').innerText = document.getElementById('in_father').value || "N/A";
+            document.getElementById('out_mother').innerText = document.getElementById('in_mother').value || "N/A";
+            document.getElementById('out_school').innerText = document.getElementById('in_school').value || "N/A";
+            document.getElementById('out_roll').innerText = document.getElementById('in_roll').value || "N/A";
+            document.getElementById('out_reg').innerText = document.getElementById('in_reg').value || "N/A";
+            
+            // Set Date
+            const d = new Date();
+            document.getElementById('currentDate').innerText = d.toLocaleDateString();
+
+            // Set Photo
+            if (uploadedImageURL) {
+                document.getElementById('out_photo_display').src = uploadedImageURL;
+            }
+
+            // 2. Subject Processing
+            const subjects = [
+                { name: "Bangla", id: "m_ban" },
+                { name: "English", id: "m_eng" },
+                { name: "Mathematics", id: "m_math" },
+                { name: "Religion", id: "m_rel" },
+                { name: "ICT", id: "m_ict" },
+                { name: "Physics / Science", id: "m_phy" },
+                { name: "Chemistry / Civics", id: "m_chem" },
+                { name: "Biology / Bio-Agri", id: "m_bio" }
+            ];
+            
+            // Optional Subject (4th Subject) logic
+            const optionalSub = { name: "Higher Math (4th Sub)", id: "m_hmath" };
+
+            let tableHTML = "";
+            let totalGP = 0;
+            let failCount = 0;
+            let totalSubjects = subjects.length; 
+
+            // Process Main Subjects
+            subjects.forEach(sub => {
+                let marks = parseInt(document.getElementById(sub.id).value) || 0;
+                let result = calculateGrade(marks);
+                
+                if (result.gp === 0) failCount++;
+                totalGP += result.gp;
+
+                let color = result.lg === 'F' ? 'red' : 'black';
+
+                tableHTML += `
+                    <tr>
+                        <td>${sub.name}</td>
+                        <td>${marks}</td>
+                        <td style="color:${color}; font-weight:bold;">${result.lg}</td>
+                        <td>${result.gp.toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+
+            // Process Optional Subject (Rules: GP above 2 is added to total, but cannot exceed GPA 5 logic later)
+            let optMarks = parseInt(document.getElementById(optionalSub.id).value) || 0;
+            if (optMarks > 0) {
+                let optResult = calculateGrade(optMarks);
+                let optGPAdded = 0;
+                
+                if (optResult.gp > 2.00) {
+                    optGPAdded = optResult.gp - 2.00;
+                }
+
+                tableHTML += `
+                    <tr>
+                        <td>${optionalSub.name}</td>
+                        <td>${optMarks}</td>
+                        <td>${optResult.lg}</td>
+                        <td>${optResult.gp.toFixed(2)} (${optGPAdded > 0 ? '+' + optGPAdded.toFixed(2) : '0'})</td>
+                    </tr>
+                `;
+                
+                // Add bonus point only if not failed in main subjects
+                if (failCount === 0) {
+                    totalGP += optGPAdded;
+                }
+            }
+
+            // 3. Final Calculation
+            document.getElementById('marksTableBody').innerHTML = tableHTML;
+            
+            const gpaSpan = document.getElementById('finalGPA');
+            const statusSpan = document.getElementById('finalStatus');
+
+            if (failCount > 0) {
+                gpaSpan.innerText = "0.00";
+                statusSpan.innerText = "FAILED";
+                statusSpan.className = "result-status failed";
+            } else {
+                let finalGPA = totalGP / totalSubjects;
+                if (finalGPA > 5.00) finalGPA = 5.00; // Cap at 5.00
+                
+                gpaSpan.innerText = finalGPA.toFixed(2);
+                statusSpan.innerText = "PASSED";
+                statusSpan.className = "result-status passed";
+            }
+
+            // 4. Show Card
+            document.getElementById('cardDisplay').style.display = 'block';
+            document.getElementById('cardDisplay').scrollIntoView({behavior: "smooth"});
+        }
+    </script>
+</body>
+</html>
